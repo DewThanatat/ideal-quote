@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IDEAL Quote — เครื่องคิดราคางานพื้น Epoxy / PU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Thai:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --concrete:#E7E8E4;      /* page base — cool light concrete */
+    --slab:#F8F8F6;          /* card surface */
+    --slab-2:#EFF0EC;        /* inset surface */
+    --graphite:#1B1E21;      /* ink */
+    --graphite-2:#5A6066;    /* secondary ink */
+    --graphite-3:#8A9096;    /* faint labels */
+    --resin:#12556C;         /* deep resin teal — structure & primary */
+    --resin-2:#0E4657;
+    --hazard:#F2A100;        /* safety amber — hero figures & focus */
+    --hazard-ink:#7A5200;
+    --line:#C8C9C4;          /* hairlines / blueprint grid */
+    --line-2:#DADBD6;
+    --danger:#B23A2E;
+    --ok:#1F7A4D;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
+    --sans:"Noto Sans Thai",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--sans);
+    color:var(--graphite);
+    background:var(--concrete);
+    /* signature: faint blueprint measurement grid, like a floor plan */
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:28px 28px;
+    background-position:-1px -1px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .grain{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 0%, rgba(255,255,255,.55), transparent 60%);z-index:0}
+
+  .mono{font-family:var(--mono);font-feature-settings:"tnum" 1;font-variant-numeric:tabular-nums}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ---- top bar ---- */
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    background:var(--resin);color:#EAF1F3;
+    border-bottom:2px solid var(--resin-2);
+  }
+  .topbar-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .brand .logo{font-family:var(--mono);font-weight:700;letter-spacing:.14em;font-size:15px}
+  .brand .logo b{color:var(--hazard)}
+  .brand .tag{font-size:12.5px;color:#B9D0D6;white-space:nowrap}
+  .chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;padding:2px 7px;border:1px solid #2f7a90;border-radius:2px;color:#CFE3E8}
+  .readout{margin-left:auto;display:flex;gap:22px;align-items:baseline}
+  .readout .r-k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9FC0C8}
+  .readout .r-v{font-family:var(--mono);font-weight:700;font-size:16px}
+  .readout .r-v.amber{color:var(--hazard)}
+
+  /* ---- layout ---- */
+  main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 20px 60px;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:20px;align-items:start}
+  @media (max-width:900px){ main{grid-template-columns:1fr;padding-top:16px} }
+
+  .panel{background:var(--slab);border:1px solid var(--line);border-radius:6px;
+    box-shadow:0 1px 0 rgba(27,30,33,.03), 0 12px 30px -22px rgba(18,85,108,.4)}
+  .panel + .panel{margin-top:0}
+
+  .block{padding:16px 18px;border-bottom:1px solid var(--line-2)}
+  .block:last-child{border-bottom:0}
+  .block-h{display:flex;align-items:center;gap:9px;margin:0 0 12px}
+  .block-h .idx{font-family:var(--mono);font-size:11px;color:#fff;background:var(--resin);
+    width:20px;height:20px;display:grid;place-items:center;border-radius:3px;flex:none}
+  .block-h h2{font-size:13.5px;font-weight:700;margin:0;letter-spacing:.01em}
+  .block-h .sub{font-size:11.5px;color:var(--graphite-3);margin-left:auto}
+
+  label.fld{display:block;margin:0 0 10px}
+  label.fld .lb{display:block;font-size:11px;letter-spacing:.02em;color:var(--graphite-2);margin-bottom:4px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row > *{flex:1;min-width:0}
+
+  input[type=text], input[type=number], select{
+    width:100%;font-family:var(--sans);font-size:13.5px;color:var(--graphite);
+    background:var(--slab-2);border:1px solid var(--line);border-radius:4px;padding:8px 10px;outline:none}
+  input.num, .room input, .line input.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  input:focus, select:focus{border-color:var(--hazard);box-shadow:0 0 0 3px rgba(242,161,0,.22);background:#fff}
+  input::placeholder{color:#A9AFB4}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--graphite-2) 50%),linear-gradient(135deg,var(--graphite-2) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 52%, calc(100% - 11px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+
+  /* rooms */
+  .rooms{display:flex;flex-direction:column;gap:8px}
+  .room{display:grid;grid-template-columns:1fr 14px 1fr 74px 30px;gap:8px;align-items:center}
+  .room .x{font-family:var(--mono);color:var(--graphite-3);text-align:center;font-size:13px}
+  .room .m2{font-family:var(--mono);font-size:12.5px;color:var(--resin);text-align:right;font-weight:500}
+  .room .name{grid-column:1 / -1;font-size:11px;color:var(--graphite-3);margin-bottom:-2px}
+  .icon-btn{border:1px solid var(--line);background:var(--slab-2);border-radius:4px;height:30px;width:30px;
+    display:grid;place-items:center;cursor:pointer;color:var(--graphite-2);font-size:15px;line-height:1}
+  .icon-btn:hover{border-color:var(--danger);color:var(--danger);background:#fff}
+
+  .add-btn{margin-top:10px;display:inline-flex;align-items:center;gap:7px;background:none;border:1px dashed var(--line);
+    color:var(--resin);font-family:var(--sans);font-size:12.5px;padding:7px 12px;border-radius:4px;cursor:pointer}
+  .add-btn:hover{border-color:var(--resin);border-style:solid;background:var(--slab-2)}
+
+  .area-total{margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;
+    padding:9px 12px;background:var(--slab-2);border:1px solid var(--line);border-radius:4px}
+  .area-total .k{font-size:12px;color:var(--graphite-2)}
+  .area-total .v{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--graphite)}
+  .area-total .v small{font-size:11px;font-weight:400;color:var(--graphite-3)}
+
+  /* material lines */
+  .lines{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+  .lines-head{display:grid;grid-template-columns:1fr 78px 78px 82px 30px;gap:8px;
+    font-size:10px;letter-spacing:.04em;color:var(--graphite-3);text-transform:uppercase;padding:0 2px}
+  .lines-head span:nth-child(2),.lines-head span:nth-child(3),.lines-head span:nth-child(4){text-align:right}
+  .line{display:grid;grid-template-columns:1fr 78px 78px 82px 30px;gap:8px;align-items:center}
+  .line .cost{font-family:var(--mono);font-size:12.5px;text-align:right;color:var(--graphite)}
+  .line input{padding:7px 8px;font-size:12.5px}
+
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .preset{font-size:11.5px;font-family:var(--sans);border:1px solid var(--line);background:var(--slab-2);
+    color:var(--graphite-2);border-radius:20px;padding:5px 12px;cursor:pointer}
+  .preset:hover{border-color:var(--resin);color:var(--resin)}
+  .preset.on{background:var(--resin);border-color:var(--resin);color:#fff}
+
+  .toggle{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none;font-size:13px;color:var(--graphite-2)}
+  .toggle input{display:none}
+  .toggle .sw{width:38px;height:22px;background:var(--line);border-radius:20px;position:relative;transition:.15s;flex:none}
+  .toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle input:checked + .sw{background:var(--resin)}
+  .toggle input:checked + .sw::after{transform:translateX(16px)}
+
+  .actions{display:flex;gap:10px;padding:16px 18px}
+  .btn{font-family:var(--sans);font-size:13px;border-radius:5px;padding:10px 16px;cursor:pointer;border:1px solid transparent;flex:1}
+  .btn-primary{background:var(--resin);color:#fff;border-color:var(--resin)}
+  .btn-primary:hover{background:var(--resin-2)}
+  .btn-ghost{background:var(--slab-2);color:var(--graphite-2);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--graphite-2)}
+
+  /* ---- output ---- */
+  .hero{position:relative;margin:16px;padding:22px 20px;background:var(--graphite);color:#fff;border-radius:6px;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:
+     linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+     linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+  .tick{position:absolute;width:12px;height:12px;border:solid var(--hazard);z-index:2}
+  .tick.tl{top:8px;left:8px;border-width:2px 0 0 2px}
+  .tick.tr{top:8px;right:8px;border-width:2px 2px 0 0}
+  .tick.bl{bottom:8px;left:8px;border-width:0 0 2px 2px}
+  .tick.br{bottom:8px;right:8px;border-width:0 2px 2px 0}
+  .hero .k{position:relative;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA1A7}
+  .hero .price{position:relative;font-family:var(--mono);font-weight:700;font-size:clamp(34px,7vw,52px);color:var(--hazard);line-height:1.05;margin:6px 0 2px}
+  .hero .price .cur{font-size:.42em;color:#CFA85A;font-weight:500;margin-right:.25em}
+  .hero .permeter{position:relative;font-family:var(--mono);font-size:14px;color:#C9CED2}
+  .hero .permeter b{color:#fff}
+  .hero .vatnote{position:relative;font-size:11px;color:#8A9197;margin-top:8px}
+
+  .sheet{padding:4px 18px 16px}
+  .sheet h3{font-size:12px;letter-spacing:.03em;color:var(--graphite-2);text-transform:uppercase;margin:14px 0 8px;
+    display:flex;align-items:center;gap:8px}
+  .sheet h3::after{content:"";flex:1;height:1px;background:var(--line-2)}
+  table.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.tbl td{padding:5px 0;border-bottom:1px dotted var(--line-2)}
+  table.tbl td.r,table.tbl th.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  table.tbl td.q{color:var(--graphite-3);font-family:var(--mono);font-size:11.5px}
+  table.tbl tr.sum td{border-bottom:1px solid var(--line);font-weight:500}
+  table.tbl tr.profit td{color:var(--ok)}
+  table.tbl tr.grand td{border-top:2px solid var(--graphite);border-bottom:none;padding-top:8px;font-weight:700;font-size:14px}
+
+  .quote-doc{margin:16px 18px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .qd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:16px 18px;border-bottom:2px solid var(--graphite)}
+  .qd-co{font-size:15px;font-weight:700}
+  .qd-co small{display:block;font-size:11px;color:var(--graphite-3);font-weight:400;margin-top:2px}
+  .qd-title{text-align:right}
+  .qd-title .t{font-family:var(--mono);font-weight:700;letter-spacing:.1em;font-size:15px;color:var(--resin)}
+  .qd-title .no{font-family:var(--mono);font-size:11px;color:var(--graphite-3);margin-top:3px}
+  .qd-meta{display:flex;gap:26px;flex-wrap:wrap;padding:12px 18px;font-size:12px;color:var(--graphite-2);border-bottom:1px solid var(--line-2)}
+  .qd-meta b{color:var(--graphite);font-weight:500}
+  .qd-body{padding:6px 18px 4px}
+  table.qtbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.qtbl th{font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--graphite-3);text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
+  table.qtbl th.r,table.qtbl td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  table.qtbl td{padding:9px 0;border-bottom:1px solid var(--line-2);vertical-align:top}
+  table.qtbl td .desc{font-weight:500}
+  table.qtbl td .descsub{font-size:11px;color:var(--graphite-3);margin-top:2px}
+  .qd-tot{padding:6px 18px 16px;display:flex;justify-content:flex-end}
+  .qd-tot table{border-collapse:collapse;min-width:260px;font-size:12.5px}
+  .qd-tot td{padding:4px 0}
+  .qd-tot td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;padding-left:24px}
+  .qd-tot tr.g td{border-top:2px solid var(--graphite);font-weight:700;font-size:15px;padding-top:8px;color:var(--resin)}
+  .qd-note{padding:0 18px 16px;font-size:11px;color:var(--graphite-3);line-height:1.6}
+
+  .saved{padding:14px 18px}
+  .saved-empty{font-size:12.5px;color:var(--graphite-3);text-align:center;padding:14px;border:1px dashed var(--line);border-radius:6px}
+  .saved-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line-2);border-radius:5px;margin-bottom:8px;background:var(--slab-2)}
+  .saved-item .info{min-width:0;flex:1}
+  .saved-item .nm{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .saved-item .sm{font-size:11px;color:var(--graphite-3);font-family:var(--mono)}
+  .saved-item .amt{font-family:var(--mono);font-weight:700;font-size:13.5px;color:var(--resin);white-space:nowrap}
+  .link{background:none;border:none;color:var(--resin);font-size:12px;cursor:pointer;padding:4px 6px;font-family:var(--sans)}
+  .link.del{color:var(--danger)}
+  .link:hover{text-decoration:underline}
+
+  .footnote{grid-column:1/-1;text-align:center;font-size:11px;color:var(--graphite-3);margin-top:6px;line-height:1.7}
+
+  /* ---- print: only the client quotation ---- */
+  @media print{
+    body{background:#fff;background-image:none}
+    .topbar,.panel.inputs,.hero,.sheet,.saved,.footnote,.grain,.qd-actions{display:none !important}
+    main{display:block;max-width:none;padding:0}
+    .panel.output{border:none;box-shadow:none}
+    .quote-doc{margin:0;border:none}
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="logo">IDEAL<b>/</b>QUOTE</span>
+      <span class="tag">คิดราคางานพื้น Epoxy · PU แบบทันที</span>
+    </div>
+    <span class="chip">v0.1</span>
+    <div class="readout">
+      <div><div class="r-k">พื้นที่</div><div class="r-v"><span id="ro-area">0</span> <small style="font-size:11px;opacity:.7">ตร.ม.</small></div></div>
+      <div><div class="r-k">ราคารวม</div><div class="r-v amber">฿<span id="ro-total">0</span></div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ INPUTS ============ -->
+  <section class="panel inputs">
+
+    <div class="block">
+      <div class="block-h"><span class="idx">1</span><h2>ข้อมูลโครงการ</h2></div>
+      <label class="fld"><span class="lb">ชื่อบริษัท / ผู้เสนอราคา</span>
+        <input type="text" id="companyName" value="บริษัท ไอเดียล แอดวานซ์ ดีไซน์ จำกัด" /></label>
+      <div class="row">
+        <label class="fld"><span class="lb">ชื่องาน / โครงการ</span>
+          <input type="text" id="projectName" placeholder="เช่น งานพื้นโรงงาน โซน A" /></label>
+        <label class="fld"><span class="lb">ลูกค้า</span>
+          <input type="text" id="clientName" placeholder="ชื่อลูกค้า / บริษัท" /></label>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-h"><span class="idx">2</span><h2>พื้นที่หน้างาน</h2>
+        <span class="sub">กว้าง × ยาว (เมตร)</span></div>
+      <div class="rooms" id="rooms"></div>
+      <button class="add-btn" id="addRoom">+ เพิ่มห้อง / พื้นที่</button>
+      <div class="area-total">
+        <span class="k">พื้นที่รวมทั้งหมด</span>
+        <span class="v"><span id="areaTotal">0.00</span> <small>ตร.ม.</small></span>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-h"><span class="idx">3</span><h2>ระบบพื้น & วัสดุ</h2>
+        <span class="sub">ปรับอัตราได้ตามหน้างานจริง</span></div>
+      <div class="presets" id="presets"></div>
+      <div class="lines-head"><span>รายการวัสดุ</span><span>กก./ตร.ม.</span><span>บาท/กก.</span><span>รวม</span><span></span></div>
+      <div class="lines" id="lines"></div>
+      <button class="add-btn" id="addLine">+ เพิ่มรายการวัสดุ</button>
+    </div>
+
+    <div class="block">
+      <div class="block-h"><span class="idx">4</span><h2>ค่าแรง กำไร และภาษี</h2></div>
+      <div class="row">
+        <label class="fld"><span class="lb">ค่าแรงติดตั้ง (บาท/ตร.ม.)</span>
+          <input type="number" class="num" id="laborRate" value="120" min="0" step="10" /></label>
+        <label class="fld"><span class="lb">เผื่อสูญเสียวัสดุ (%)</span>
+          <input type="number" class="num" id="wastagePct" value="8" min="0" step="1" /></label>
+      </div>
+      <div class="row">
+        <label class="fld"><span class="lb">ค่าใช้จ่ายอื่น ๆ เหมา (บาท)</span>
+          <input type="number" class="num" id="miscCost" value="0" min="0" step="100" /></label>
+        <label class="fld"><span class="lb">กำไรบวกเพิ่ม (%)</span>
+          <input type="number" class="num" id="marginPct" value="25" min="0" step="1" /></label>
+      </div>
+      <label class="toggle" style="margin-top:4px">
+        <input type="checkbox" id="vatOn" /><span class="sw"></span>
+        <span>คิดภาษีมูลค่าเพิ่ม (VAT 7%)</span>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="saveBtn">บันทึกใบเสนอราคา</button>
+      <button class="btn btn-ghost" id="clearBtn">ล้างค่าเริ่มต้น</button>
+    </div>
+  </section>
+
+  <!-- ============ OUTPUT ============ -->
+  <section class="panel output">
+
+    <div class="hero">
+      <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+      <div class="k">ราคาเสนอสุทธิ</div>
+      <div class="price"><span class="cur">฿</span><span id="heroTotal">0</span></div>
+      <div class="permeter">เฉลี่ย <b>฿<span id="heroPerM2">0</span></b> / ตร.ม.</div>
+      <div class="vatnote" id="heroVat">ราคายังไม่รวม VAT</div>
+    </div>
+
+    <div class="sheet">
+      <h3>สรุปต้นทุน (สำหรับใช้ภายใน)</h3>
+      <table class="tbl">
+        <tbody id="costRows"></tbody>
+      </table>
+    </div>
+
+    <div class="quote-doc" id="quoteDoc">
+      <div class="qd-head">
+        <div class="qd-co" id="qdCo">บริษัท ไอเดียล แอดวานซ์ ดีไซน์ จำกัด<small>Epoxy &amp; PU Flooring Contractor</small></div>
+        <div class="qd-title"><div class="t">QUOTATION</div><div class="no" id="qdNo">เลขที่ QT-000</div></div>
+      </div>
+      <div class="qd-meta">
+        <span>วันที่: <b id="qdDate">—</b></span>
+        <span>โครงการ: <b id="qdProject">—</b></span>
+        <span>ลูกค้า: <b id="qdClient">—</b></span>
+      </div>
+      <div class="qd-body">
+        <table class="qtbl">
+          <thead><tr><th>รายการ</th><th class="r">ปริมาณ</th><th class="r">หน่วยละ</th><th class="r">จำนวนเงิน</th></tr></thead>
+          <tbody id="qdRows"></tbody>
+        </table>
+      </div>
+      <div class="qd-tot">
+        <table>
+          <tbody id="qdTot"></tbody>
+        </table>
+      </div>
+      <div class="qd-note" id="qdNote"></div>
+      <div class="actions qd-actions">
+        <button class="btn btn-primary" id="printBtn">พิมพ์ / บันทึกเป็น PDF</button>
+      </div>
+    </div>
+
+    <div class="saved">
+      <h3 style="font-size:12px;letter-spacing:.03em;color:var(--graphite-2);text-transform:uppercase;margin:2px 0 10px">ใบเสนอราคาที่บันทึกไว้ (รอบนี้)</h3>
+      <div id="savedList"></div>
+    </div>
+  </section>
+
+  <div class="footnote">
+    เครื่องคำนวณช่วยประเมิน — อัตราสิ้นเปลืองวัสดุตั้งต้นเป็นค่าประมาณ ควรปรับตามสเปกสินค้าและหน้างานจริงเสมอ<br>
+    สร้างด้วย vanilla JS ไฟล์เดียว · เก็บข้อมูลรอบนี้ไว้ในหน่วยความจำ (แก้เป็น localStorage ได้เมื่อนำไปใช้จริง)
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const el = (t,c) => { const e=document.createElement(t); if(c) e.className=c; return e; };
+  const baht = n => new Intl.NumberFormat('th-TH',{maximumFractionDigits:0}).format(Math.round(n||0));
+  const kg   = n => new Intl.NumberFormat('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n||0);
+  const m2   = n => new Intl.NumberFormat('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n||0);
+
+  // ---- flooring system presets (editable starting rates, THB market-ish) ----
+  const PRESETS = {
+    coat: { label:"Epoxy เคลือบผิว", labor:120, lines:[
+      {n:"อีพ็อกซี่ ไพรเมอร์ (รองพื้น)", r:0.20, p:180},
+      {n:"อีพ็อกซี่ เคลือบ ชั้นที่ 1",   r:0.35, p:200},
+      {n:"อีพ็อกซี่ เคลือบ ชั้นที่ 2",   r:0.35, p:200},
+    ]},
+    self: { label:"Epoxy เทปรับระดับ (2 มม.)", labor:250, lines:[
+      {n:"อีพ็อกซี่ ไพรเมอร์ (รองพื้น)", r:0.20, p:180},
+      {n:"Self-Leveling อีพ็อกซี่ 2 มม.", r:3.00, p:210},
+      {n:"Topcoat เคลือบเงา",           r:0.20, p:220},
+    ]},
+    pu:   { label:"พื้น PU", labor:200, lines:[
+      {n:"ไพรเมอร์ PU (รองพื้น)", r:0.20, p:190},
+      {n:"PU Base ชั้นกลาง",     r:0.60, p:260},
+      {n:"PU Topcoat เคลือบผิว",  r:0.18, p:300},
+    ]},
+    custom:{ label:"กำหนดเอง", labor:120, lines:[ {n:"", r:0, p:0} ] },
+  };
+
+  // ---- state ----
+  let rooms = [];      // {name,w,l}
+  let lines = [];      // {n,r,p}
+  let activePreset = "coat";
+  let saved = [];      // session-only; swap for localStorage on deploy
+  let quoteSeq = 1;
+
+  // ---------- rooms ----------
+  function renderRooms(){
+    const box = $("#rooms"); box.innerHTML="";
+    rooms.forEach((rm,i)=>{
+      const a = (parseFloat(rm.w)||0)*(parseFloat(rm.l)||0);
+      const row = el("div","room");
+      row.innerHTML =
+        `<input class="name" type="text" placeholder="ชื่อพื้นที่ (ไม่บังคับ) — โซน ${i+1}" value="${esc(rm.name)}" data-k="name" data-i="${i}">`+
+        `<input type="number" inputmode="decimal" placeholder="กว้าง" value="${rm.w??''}" data-k="w" data-i="${i}" min="0" step="0.1">`+
+        `<span class="x">×</span>`+
+        `<input type="number" inputmode="decimal" placeholder="ยาว" value="${rm.l??''}" data-k="l" data-i="${i}" min="0" step="0.1">`+
+        `<span class="m2">${m2(a)}</span>`+
+        `<button class="icon-btn" title="ลบ" data-del="${i}">×</button>`;
+      box.appendChild(row);
+    });
+  }
+  function totalArea(){ return rooms.reduce((s,r)=> s + (parseFloat(r.w)||0)*(parseFloat(r.l)||0), 0); }
+  function updateRoomAreas(){
+    document.querySelectorAll('#rooms .room').forEach((row,i)=>{
+      const rm=rooms[i]; if(!rm) return;
+      const a=(parseFloat(rm.w)||0)*(parseFloat(rm.l)||0);
+      const s=row.querySelector('.m2'); if(s) s.textContent=m2(a);
+    });
+  }
+
+  // ---------- material lines ----------
+  function renderLines(){
+    const box = $("#lines"); box.innerHTML="";
+    const area = totalArea();
+    lines.forEach((ln,i)=>{
+      const cost = (parseFloat(ln.r)||0)*area*(parseFloat(ln.p)||0);
+      const row = el("div","line");
+      row.innerHTML =
+        `<input class="n" type="text" placeholder="ชื่อวัสดุ" value="${esc(ln.n)}" data-lk="n" data-i="${i}">`+
+        `<input type="number" inputmode="decimal" value="${ln.r??''}" data-lk="r" data-i="${i}" min="0" step="0.01">`+
+        `<input type="number" inputmode="decimal" value="${ln.p??''}" data-lk="p" data-i="${i}" min="0" step="1">`+
+        `<span class="cost">${baht(cost)}</span>`+
+        `<button class="icon-btn" title="ลบ" data-ldel="${i}">×</button>`;
+      box.appendChild(row);
+    });
+  }
+  function renderPresets(){
+    const box=$("#presets"); box.innerHTML="";
+    Object.entries(PRESETS).forEach(([k,v])=>{
+      const b=el("button","preset"+(k===activePreset?" on":"")); b.textContent=v.label; b.dataset.preset=k;
+      box.appendChild(b);
+    });
+  }
+  function applyPreset(k){
+    activePreset=k;
+    lines = PRESETS[k].lines.map(o=>({...o}));
+    $("#laborRate").value = PRESETS[k].labor;
+    renderPresets(); renderLines(); recompute();
+  }
+
+  // ---------- compute ----------
+  function compute(){
+    const area = totalArea();
+    const wastage = (parseFloat($("#wastagePct").value)||0)/100;
+    const laborRate = parseFloat($("#laborRate").value)||0;
+    const misc = parseFloat($("#miscCost").value)||0;
+    const margin = (parseFloat($("#marginPct").value)||0)/100;
+    const vatOn = $("#vatOn").checked;
+
+    const mat = lines.map(ln=>{
+      const r=parseFloat(ln.r)||0, p=parseFloat(ln.p)||0;
+      const qty=r*area, cost=qty*p;
+      return {n:ln.n||"วัสดุ", r, p, qty, cost};
+    });
+    const matCost = mat.reduce((s,m)=>s+m.cost,0);
+    const wastageCost = matCost*wastage;
+    const laborCost = laborRate*area;
+    const costSub = matCost + wastageCost + laborCost + misc;
+    const profit = costSub*margin;
+    const beforeVat = costSub + profit;
+    const vat = vatOn ? beforeVat*0.07 : 0;
+    const grand = beforeVat + vat;
+    const perM2 = area>0 ? grand/area : 0;
+    const sellPerM2 = area>0 ? beforeVat/area : 0;
+
+    return {area,mat,matCost,wastage,wastageCost,laborRate,laborCost,misc,margin,profit,beforeVat,vatOn,vat,grand,perM2,sellPerM2};
+  }
+
+  // ---------- render output ----------
+  function recompute(){
+    updateRoomAreas();  // in-place, keeps focus while typing
+    updateLineCosts();  // (full re-render only on add/delete)
+    const c = compute();
+
+    $("#areaTotal").textContent = m2(c.area);
+    $("#ro-area").textContent   = m2(c.area);
+    $("#ro-total").textContent  = baht(c.grand);
+    $("#heroTotal").textContent = baht(c.grand);
+    $("#heroPerM2").textContent = baht(c.perM2);
+    $("#heroVat").textContent   = c.vatOn ? "ราคารวม VAT 7% แล้ว" : "ราคายังไม่รวม VAT";
+
+    // internal cost sheet
+    const cr = $("#costRows"); cr.innerHTML="";
+    c.mat.forEach(m=>{
+      cr.insertAdjacentHTML('beforeend',
+        `<tr><td>${esc(m.n)} <span class="q">(${kg(m.qty)} กก.)</span></td><td class="r">${baht(m.cost)}</td></tr>`);
+    });
+    addRow(cr,`เผื่อสูญเสียวัสดุ ${ (c.wastage*100).toFixed(0) }%`, c.wastageCost);
+    addRow(cr,`ค่าแรงติดตั้ง (${baht(c.laborRate)} × ${m2(c.area)} ตร.ม.)`, c.laborCost);
+    if(c.misc>0) addRow(cr,"ค่าใช้จ่ายอื่น ๆ", c.misc);
+    cr.insertAdjacentHTML('beforeend',
+      `<tr class="sum"><td>ต้นทุนรวม</td><td class="r">${baht(c.matCost+c.wastageCost+c.laborCost+c.misc)}</td></tr>`);
+    cr.insertAdjacentHTML('beforeend',
+      `<tr class="profit"><td>กำไร ${ (c.margin*100).toFixed(0) }%</td><td class="r">+${baht(c.profit)}</td></tr>`);
+    if(c.vatOn) cr.insertAdjacentHTML('beforeend',
+      `<tr><td>VAT 7%</td><td class="r">${baht(c.vat)}</td></tr>`);
+    cr.insertAdjacentHTML('beforeend',
+      `<tr class="grand"><td>ราคาเสนอสุทธิ</td><td class="r">฿${baht(c.grand)}</td></tr>`);
+
+    renderQuoteDoc(c);
+  }
+  function addRow(tb,label,val){ tb.insertAdjacentHTML('beforeend',`<tr><td>${label}</td><td class="r">${baht(val)}</td></tr>`); }
+
+  function updateLineCosts(){
+    const area=totalArea();
+    document.querySelectorAll('#lines .line').forEach((row,i)=>{
+      const ln=lines[i]; if(!ln) return;
+      const cost=(parseFloat(ln.r)||0)*area*(parseFloat(ln.p)||0);
+      const c=row.querySelector('.cost'); if(c) c.textContent=baht(cost);
+    });
+  }
+
+  function renderQuoteDoc(c){
+    const co=$("#companyName").value.trim()||"—";
+    $("#qdCo").innerHTML = `${esc(co)}<small>Epoxy &amp; PU Flooring Contractor</small>`;
+    $("#qdNo").textContent = "เลขที่ QT-"+String(quoteSeq).padStart(3,"0");
+    $("#qdDate").textContent = new Date().toLocaleDateString('th-TH',{year:'numeric',month:'short',day:'numeric'});
+    $("#qdProject").textContent = $("#projectName").value.trim()||"—";
+    $("#qdClient").textContent = $("#clientName").value.trim()||"—";
+
+    // client-facing: work priced per m² (cost & margin stay hidden)
+    const rows=$("#qdRows"); rows.innerHTML="";
+    const sysName = PRESETS[activePreset].label;
+    rows.insertAdjacentHTML('beforeend',
+      `<tr><td><div class="desc">งานพื้น ${esc(sysName)}</div>`+
+      `<div class="descsub">งานเตรียมพื้น + วัสดุ + ติดตั้ง พร้อมใช้งาน</div></td>`+
+      `<td class="r">${m2(c.area)} ตร.ม.</td>`+
+      `<td class="r">${baht(c.sellPerM2)}</td>`+
+      `<td class="r">${baht(c.beforeVat)}</td></tr>`);
+
+    const tot=$("#qdTot"); tot.innerHTML="";
+    tot.insertAdjacentHTML('beforeend',`<tr><td>รวมเป็นเงิน</td><td class="r">${baht(c.beforeVat)}</td></tr>`);
+    if(c.vatOn){
+      tot.insertAdjacentHTML('beforeend',`<tr><td>ภาษีมูลค่าเพิ่ม 7%</td><td class="r">${baht(c.vat)}</td></tr>`);
+    }
+    tot.insertAdjacentHTML('beforeend',`<tr class="g"><td>ยอดสุทธิ (บาท)</td><td class="r">${baht(c.grand)}</td></tr>`);
+
+    $("#qdNote").innerHTML =
+      `• ราคานี้${c.vatOn?"รวม":"ยังไม่รวม"}ภาษีมูลค่าเพิ่ม &nbsp; • ยืนราคา 30 วัน &nbsp; • เฉลี่ย ฿${baht(c.perM2)}/ตร.ม.<br>`+
+      `• กำหนดชำระ: มัดจำ 50% ก่อนเริ่มงาน ส่วนที่เหลือเมื่อส่งมอบงาน (ปรับได้)`;
+  }
+
+  // ---------- saved (session) ----------
+  function renderSaved(){
+    const box=$("#savedList");
+    if(saved.length===0){ box.innerHTML=`<div class="saved-empty">ยังไม่มีใบเสนอราคาที่บันทึก — กด “บันทึกใบเสนอราคา” เพื่อเก็บไว้เทียบกัน</div>`; return; }
+    box.innerHTML="";
+    saved.forEach((q,i)=>{
+      const it=el("div","saved-item");
+      it.innerHTML=
+        `<div class="info"><div class="nm">${esc(q.project||"งานไม่มีชื่อ")}</div>`+
+        `<div class="sm">${m2(q.area)} ตร.ม. · ${esc(q.system)} · ${q.date}</div></div>`+
+        `<div class="amt">฿${baht(q.grand)}</div>`+
+        `<button class="link" data-load="${i}">เปิด</button>`+
+        `<button class="link del" data-sdel="${i}">ลบ</button>`;
+      box.appendChild(it);
+    });
+  }
+  function snapshot(){
+    const c=compute();
+    return {
+      seq:quoteSeq,
+      project:$("#projectName").value.trim(), client:$("#clientName").value.trim(),
+      company:$("#companyName").value.trim(), system:PRESETS[activePreset].label,
+      date:new Date().toLocaleDateString('th-TH',{year:'2-digit',month:'short',day:'numeric'}),
+      area:c.area, grand:c.grand,
+      state:{ rooms:JSON.parse(JSON.stringify(rooms)), lines:JSON.parse(JSON.stringify(lines)),
+        preset:activePreset, labor:$("#laborRate").value, wastage:$("#wastagePct").value,
+        misc:$("#miscCost").value, margin:$("#marginPct").value, vat:$("#vatOn").checked }
+    };
+  }
+  function loadSnapshot(q){
+    const s=q.state;
+    rooms=JSON.parse(JSON.stringify(s.rooms)); lines=JSON.parse(JSON.stringify(s.lines));
+    activePreset=s.preset;
+    $("#projectName").value=q.project; $("#clientName").value=q.client; $("#companyName").value=q.company;
+    $("#laborRate").value=s.labor; $("#wastagePct").value=s.wastage; $("#miscCost").value=s.misc;
+    $("#marginPct").value=s.margin; $("#vatOn").checked=s.vat;
+    quoteSeq=q.seq;
+    renderPresets(); renderLines(); recompute();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // ---------- utils ----------
+  function esc(s){ return String(s??"").replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+  // ---------- events ----------
+  $("#rooms").addEventListener('input',e=>{
+    const t=e.target; const i=+t.dataset.i, k=t.dataset.k;
+    if(k){ rooms[i][k]= (k==='name')? t.value : t.value; if(k!=='name'){ updateLineCosts(); recompute();} else { recomputeMeta(); } }
+  });
+  $("#rooms").addEventListener('click',e=>{
+    if(e.target.dataset.del!==undefined){ rooms.splice(+e.target.dataset.del,1); renderRooms(); renderLines(); recompute(); }
+  });
+  $("#addRoom").addEventListener('click',()=>{ rooms.push({name:"",w:"",l:""}); renderRooms(); recompute(); });
+
+  $("#lines").addEventListener('input',e=>{
+    const t=e.target; const i=+t.dataset.i, k=t.dataset.lk;
+    if(k){ lines[i][k]=t.value; if(k==='n'){ recomputeMeta(); } else { updateLineCosts(); recompute(); } }
+  });
+  $("#lines").addEventListener('click',e=>{
+    if(e.target.dataset.ldel!==undefined){ lines.splice(+e.target.dataset.ldel,1); renderLines(); recompute(); }
+  });
+  $("#addLine").addEventListener('click',()=>{ lines.push({n:"",r:0,p:0}); renderLines(); recompute(); });
+
+  $("#presets").addEventListener('click',e=>{ if(e.target.dataset.preset) applyPreset(e.target.dataset.preset); });
+
+  ["laborRate","wastagePct","miscCost","marginPct"].forEach(id=> $("#"+id).addEventListener('input',recompute));
+  $("#vatOn").addEventListener('change',recompute);
+  ["companyName","projectName","clientName"].forEach(id=> $("#"+id).addEventListener('input',recomputeMeta));
+
+  function recomputeMeta(){ renderQuoteDoc(compute()); } // update doc without disturbing line focus
+
+  $("#saveBtn").addEventListener('click',()=>{
+    saved.unshift(snapshot()); quoteSeq++; renderSaved();
+    const b=$("#saveBtn"); const o=b.textContent; b.textContent="บันทึกแล้ว ✓"; setTimeout(()=>b.textContent=o,1200);
+  });
+  $("#clearBtn").addEventListener('click',()=>{ initDefaults(); });
+  $("#printBtn").addEventListener('click',()=> window.print());
+  $("#savedList").addEventListener('click',e=>{
+    if(e.target.dataset.load!==undefined) loadSnapshot(saved[+e.target.dataset.load]);
+    if(e.target.dataset.sdel!==undefined){ saved.splice(+e.target.dataset.sdel,1); renderSaved(); }
+  });
+
+  // ---------- init ----------
+  function initDefaults(){
+    rooms=[{name:"",w:10,l:8}];
+    $("#projectName").value=""; $("#clientName").value="";
+    $("#wastagePct").value=8; $("#miscCost").value=0; $("#marginPct").value=25; $("#vatOn").checked=false;
+    applyPreset("coat"); // fills lines + labor + renders
+    renderRooms(); recompute();
+  }
+  renderPresets(); renderSaved(); initDefaults();
+})();
+</script>
+</body>
+</html>
